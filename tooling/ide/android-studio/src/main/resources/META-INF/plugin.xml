@@ -1,0 +1,20 @@
+<idea-plugin>
+  <id>inkui.project.wizard</id>
+  <name>Inku Project Wizard</name>
+  <version>0.2.0</version>
+  <vendor>Inku</vendor>
+  <description>Create Inku projects from an installed SDK.</description>
+  <idea-version since-build="261" until-build="261.*"/>
+  <depends>com.intellij.modules.platform</depends>
+  <actions>
+    <action id="InkUi.CreateProject" class="inkui.wizard.CreateProjectAction"
+            text="New Inku Project…" description="Create an Inku starter project">
+      <add-to-group group-id="NewGroup" anchor="last"/>
+      <add-to-group group-id="WelcomeScreen.QuickStart" anchor="last"/>
+    </action>
+    <action id="InkUi.RunSimulator" class="inkui.wizard.RunSimulatorAction"
+            text="Run Inku Simulator" description="Launch the current Inku project in the macOS simulator">
+      <add-to-group group-id="RunMenu" anchor="last"/>
+    </action>
+  </actions>
+</idea-plugin>

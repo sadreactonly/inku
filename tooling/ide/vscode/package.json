@@ -1,0 +1,27 @@
+{
+  "name": "ink-ui-wizard",
+  "displayName": "Inku",
+  "description": "Install the Inku SDK, create an E Ink app and launch the macOS simulator.",
+  "version": "0.2.0",
+  "publisher": "ink-ui-local",
+  "engines": { "vscode": "^1.74.0" },
+  "main": "./extension.js",
+  "activationEvents": ["workspaceContains:ink.json"],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Trust an Inku workspace before running its app in the simulator."
+    }
+  },
+  "contributes": {
+    "commands": [
+      { "command": "inkUi.createProject", "title": "Inku: New Project" },
+      { "command": "inkUi.downloadSdk", "title": "Inku: Download SDK" },
+      { "command": "inkUi.selectSdk", "title": "Inku: Select Local SDK" },
+      { "command": "inkUi.run", "title": "Inku: Run Simulator" }
+    ],
+    "keybindings": [
+      { "command": "inkUi.run", "key": "f5", "when": "inku.hasProject && isWorkspaceTrusted && !inDebugMode" }
+    ]
+  }
+}

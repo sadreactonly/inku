@@ -1,0 +1,9 @@
+name: ink_documents
+description: Format-independent document layout, navigation, and rendering contracts.
+version: 0.2.0
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.9.0
+dev_dependencies:
+  test: ^1.26.3

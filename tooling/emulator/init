@@ -1,0 +1,40 @@
+#!/bin/busybox sh
+/bin/busybox --install -s /bin
+mount -t devtmpfs devtmpfs /dev
+mkdir -p /dev/pts
+mount -t devpts devpts /dev/pts
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+exec </dev/ttyAMA0 >/dev/ttyAMA0 2>&1
+stty raw -echo
+echo 0 >/proc/sys/kernel/printk
+epoch=$(sed -n 's/.*inkepoch=\([0-9]*\).*/\1/p' /proc/cmdline)
+[ -z "$epoch" ] || date -u -s "@$epoch"
+uname -a
+if insmod /evdev.ko && insmod /inkpanel.ko; then
+    ls /dev/fb0 /dev/input/event*
+    /relay </dev/ttyAMA0 &
+    relay=$!
+    if grep -q inkcheck /proc/cmdline; then
+        /check || { echo "INK_EXIT 1"; poweroff -f; exit 1; }
+        echo INK_CHECKED
+    fi
+    if [ -d /mnt/us/koreader ]; then
+        export HOME=/root
+        /bin/sh /mnt/us/koreader/koreader.sh --asap /mnt/us/documents >/tmp/launch.log 2>&1
+        rc=$?
+        kill "$relay"
+        tail -20 /tmp/launch.log
+        tail -50 /mnt/us/koreader/crash.log
+    else
+        /bin/sh /mnt/us/documents/InkWidgets.sh
+        rc=$?
+        kill "$relay"
+        cat /mnt/us/ink-ui/result.txt
+    fi
+else
+    dmesg | tail -10
+    rc=1
+fi
+echo "INK_EXIT $rc"
+poweroff -f

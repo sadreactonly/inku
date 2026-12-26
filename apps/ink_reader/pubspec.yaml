@@ -1,0 +1,9 @@
+name: ink_reader
+description: Kindle reading application, library management, and reading history.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.9.0
+dependencies:
+  ink_ui: ^0.1.0

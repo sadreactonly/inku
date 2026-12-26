@@ -1,0 +1,3 @@
+interface:
+  display_name: "Ink Screen"
+  short_description: "Build paginated Kindle screens with Ink UI"

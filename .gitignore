@@ -1,0 +1,15 @@
+/build/
+/.dart_tool/
+/apps/*/.dart_tool/
+/packages/*/.dart_tool/
+/apps/*/build/
+/packages/*/build/
+.DS_Store
+__pycache__/
+/.idea/
+/inkui-intro/
+pairing.json
+*.pem
+.env
+.env.*
+node_modules/

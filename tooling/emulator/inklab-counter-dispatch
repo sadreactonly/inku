@@ -1,0 +1,18 @@
+#!/bin/sh
+if [ "$#" -ne 2 ] || [ "$1" != -c ]; then
+    exit 1
+fi
+case "$2" in
+    'sh -l "/mnt/us/documents/InkWidgets.sh"')
+        exec /bin/sh /mnt/us/documents/InkWidgets.sh ;;
+    'sh -l "/mnt/us/documents/InkReader.sh"')
+        exec /bin/sh /mnt/us/documents/InkReader.sh ;;
+    'sh -l "/mnt/us/documents/InkUI_'*'.sh"')
+        name=${2#'sh -l "/mnt/us/documents/InkUI_'}
+        name=${name%'.sh"'}
+        case "$name" in
+            ''|*[!a-z0-9_]*) exit 1 ;;
+        esac
+        exec /bin/sh "/mnt/us/documents/InkUI_$name.sh" ;;
+    *) exit 1 ;;
+esac

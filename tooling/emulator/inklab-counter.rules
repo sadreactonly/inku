@@ -1,0 +1,2 @@
+SUBSYSTEM=="graphics", KERNEL=="fb0", GROUP="javausers", MODE="0660"
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="fts_ts", GROUP="javausers", MODE="0640"

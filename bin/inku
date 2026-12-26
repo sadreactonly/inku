@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+self=$0
+while [ -L "$self" ]; do
+    link=$(readlink "$self")
+    case "$link" in /*) self=$link ;; *) self=$(dirname "$self")/$link ;; esac
+done
+sdk=$(CDPATH='' cd "$(dirname "$self")/.." && pwd -P)
+export PATH="$sdk/dart-sdk/bin:$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/development/flutter/bin"
+command -v dart >/dev/null || { echo "Install Dart 3.9+ or use the Inku SDK with bundled Dart." >&2; exit 1; }
+exec dart "$sdk/tooling/cli/inku.dart" "$@"

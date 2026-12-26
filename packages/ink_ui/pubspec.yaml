@@ -1,0 +1,13 @@
+name: ink_ui
+version: 0.1.0
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.9.0
+dependencies:
+  characters: ^1.4.1
+  ffi: ^2.1.4
+  image: ^4.13.1
+dev_dependencies:
+  analyzer: ^12.1.0
+  test: ^1.26.3

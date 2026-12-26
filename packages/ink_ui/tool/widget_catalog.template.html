@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flutter widget inventory · ink_ui</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:36px 5%;max-width:1250px;color:#202725;background:#faf9f5;font:16px/1.5 system-ui,sans-serif}header{border-bottom:2px solid;padding-bottom:18px}h1{font:normal clamp(2rem,5vw,4rem)/1.1 Georgia,serif;margin:14px 0}p{max-width:80ch;margin:10px 0}small,label,th{font:600 13px system-ui;letter-spacing:.02em}a{color:#006456;text-underline-offset:3px}form{display:flex;flex-wrap:wrap;gap:14px;margin:22px 0 12px}label{display:grid;gap:6px;flex:1}label:first-child{flex:2}input,select,button{padding:10px;border:1px solid #939993;border-radius:5px;font:16px system-ui;color:inherit;background:white}button{cursor:pointer;background:#21483e;color:white;align-self:end}button:hover{background:#126754}output{font-weight:600}table{width:100%;border-collapse:collapse;text-align:left;margin:16px 0}td,th{padding:12px 10px;border-bottom:1px solid #cfd4cf;vertical-align:top}th{background:#e5ece6;position:sticky;top:0}td:first-child{font-weight:600;overflow-wrap:anywhere}td:nth-child(4){min-width:130px}tr:hover{background:white}td:last-child{max-width:350px}em{font-style:normal;color:#854325}footer{font-size:14px}summary{cursor:pointer}details{margin-top:16px} @media(max-width:740px){body{padding:20px 4%}thead{display:none}tr{display:block;padding:12px 0;border-bottom:1px solid #bbc6be}td{display:inline-block;padding:4px 8px 4px 0;border:0;font-size:14px}td:first-child,td:last-child{display:block;font-size:16px;max-width:none}input,select{min-width:0;width:100%}label{min-width:44%}label:first-child{min-width:100%}}
+#tiers{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}#tiers button{padding:9px 15px;border-radius:6px;cursor:pointer}
+</style>
+<header>
+<small id="version"></small>
+<h1>Flutter widget inventory</h1>
+<p id="counts"></p>
+<p>A name match means ink_ui exports a widget of the same name. Check its constructors and behavior before porting code. Missing names may have alternatives in ink_ui.</p>
+<details><summary>Scope and sources</summary>
+<p>Public Widget types exported by the installed Flutter framework, including Widget itself. Third-party packages, app-defined widgets and private classes are excluded. Constructible means a public constructor or factory is available. Deprecation is checked on the type. Source links point to the scanned revision.</p>
+<p id="extra"></p>
+<a href="https://docs.flutter.dev/ui/widgets">Flutter widget catalog</a> · <a href="../packages/ink_ui/lib/ink.dart">ink_ui exports</a>
+</details>
+<p id="review">Recommendations for missing, current widgets on a touch-only Paperwhite. Prioritize for the next release. Later needs a prerequisite. Defer until a concrete app needs it. Skip for this device.</p>
+<nav id="tiers" aria-label="Filter by Kindle fit"></nav>
+</header>
+<form id="filters">
+<label>Search<input type="search" id="query" placeholder="Name, source file or use case"></label>
+<label>Library<select id="family"><option value="">All libraries</option><option value="widgets">Widgets</option><option value="material">Material</option><option value="cupertino">Cupertino</option></select></label>
+<label>Coverage<select id="status"><option value="">All types</option><option>Missing</option><option>Name match</option><option>Kindle shortlist</option></select></label>
+<label>Type<select id="kind"><option value="">All kinds</option><option>Current constructible</option><option>Base or restricted</option><option>Alias</option><option>Deprecated</option></select></label>
+<label>Kindle fit<select id="fit"><option value="">All recommendations</option><option>Prioritize</option><option>Later</option><option>Defer</option><option>Skip</option><option>Unreviewed</option></select></label>
+<label>Review<select id="reviewed"><option value="">All widgets</option><option value="deferred">Previously deferred</option></select></label>
+<button type="reset">Clear</button>
+</form>
+<output id="result" aria-live="polite"></output>
+<table aria-label="Widget comparison">
+<thead><tr><th>Widget</th><th>Library</th><th>Type</th><th>ink_ui</th><th>Kindle fit and rationale</th></tr></thead>
+<tbody id="rows"></tbody></table>
+<footer>Run <code>dart packages/ink_ui/tool/widget_catalog.dart</code> from the repository root to refresh this file. The shortlist is a recommendation.</footer>
+<script>
+const data = /*CATALOG*/;
+const el=id=>document.getElementById(id);
+const current=r=>r.kind==='Constructible'&&!r.deprecated;
+const matches=data.rows.filter(r=>r.status==='Name match');
+el('version').textContent='ink_ui    /    Flutter '+data.version+'    /    '+data.revision.slice(0,10);
+el('counts').textContent=data.rows.length+' public types · '+matches.length+' name matches · '+(data.rows.length-matches.length)+' missing names. Of '+data.rows.filter(current).length+' current constructible types, '+matches.filter(current).length+' have an ink_ui name match.';
+el('extra').textContent='Additional ink_ui widget names: '+data.extra.join(', ')+'.';
+const review=el('reviewed');
+const tiers=el('fit');
+const reviewCount=r=>!review.value||r.reviewed;
+const updateCounts=()=>{
+ for(const button of el('tiers').children){
+   const tier=button.dataset.tier;
+   const n=data.rows.filter(r=>reviewCount(r)&&r.fit===tier).length;
+   button.textContent=tier+' · '+n;
+   button.hidden=!n;
+ }
+};
+for(const option of Array.from(tiers.options).slice(1)){
+ const count=data.rows.filter(r=>r.fit===option.value).length;
+ if(!count)continue;
+ const button=document.createElement('button');
+ button.type='button';
+ button.textContent=option.value+' · '+count;
+ button.dataset.tier=option.value;
+ button.onclick=()=>{const scope=review.value;el('filters').reset();review.value=scope;tiers.value=option.value;render()};
+ el('tiers').append(button);
+}
+if([...tiers.options].some(o=>o.value===location.hash.slice(1)))tiers.value=location.hash.slice(1);
+if(location.hash==='#deferred')review.value='deferred';
+function render(){
+ updateCounts();
+ const term=el('query').value.trim().toLowerCase(), family=el('family').value, status=el('status').value, kind=el('kind').value;
+ const filtered=data.rows.filter(r=>
+  (!family||r.family===family)&&(!status||(status==='Kindle shortlist'?r.fit==='Prioritize':r.status===status))&&
+  (!kind||(kind==='Current constructible'?current(r):kind==='Deprecated'?r.deprecated:r.kind===kind))&&
+  reviewCount(r)&&(!tiers.value||tiers.value===r.fit)&&[r.name,r.path,r.why].some(v=>v.toLowerCase().includes(term)));
+ el('result').textContent=filtered.length?filtered.length+' of '+data.rows.length+' types':'No matches. Try clearing a filter.';
+ if(tiers.value==='Prioritize'||status==='Kindle shortlist')filtered.sort((a,b)=>a.why.localeCompare(b.why));
+ const frag=document.createDocumentFragment();
+ for(const r of filtered){
+  const row=document.createElement('tr'), link=document.createElement('a');
+  link.href='https://github.com/flutter/flutter/blob/'+data.revision+'/packages/flutter/lib/'+r.path.replace(/^flutter\//,'');
+  link.textContent=r.name;link.title=r.path;row.insertCell().append(link);
+  for(const v of [r.family,r.kind+(r.deprecated?' · Deprecated':''),r.status,[r.fit,r.why].filter(Boolean).join(' · ')])row.insertCell().textContent=v;
+  frag.append(row);
+ }
+ el('rows').replaceChildren(frag);
+}
+el('filters').oninput=render;
+el('filters').onreset=()=>queueMicrotask(render);
+el('filters').onsubmit=e=>e.preventDefault();
+render();
+</script>
+</html>

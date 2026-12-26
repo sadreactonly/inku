@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Run Inku Simulator" type="ShConfigurationType">
+    <option name="SCRIPT_PATH" value="$PROJECT_DIR$/ink" />
+    <option name="SCRIPT_OPTIONS" value="run -d simulator" />
+    <option name="SCRIPT_WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <option name="INTERPRETER_PATH" value="/bin/sh" />
+    <option name="EXECUTE_SCRIPT_FILE" value="true" />
+    <option name="EXECUTE_IN_TERMINAL" value="false" />
+    <method v="2" />
+  </configuration>
+</component>

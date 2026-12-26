@@ -1,0 +1,12 @@
+name: ink_cre
+description: CREngine bindings and adapter for reflowable books.
+version: 0.2.0
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.9.0
+dependencies:
+  ffi: ^2.1.4
+  ink_documents: ^0.2.0
+dev_dependencies:
+  test: ^1.26.3

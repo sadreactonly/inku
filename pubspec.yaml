@@ -1,0 +1,17 @@
+name: ink_workspace
+publish_to: none
+environment:
+  sdk: ^3.9.0
+workspace:
+  - packages/ink_ui
+  - apps/ink_reader
+  - apps/ink_codex
+  - packages/ink_device
+  - packages/ink_storage
+  - packages/ink_documents
+  - packages/ink_cre
+  - packages/ink_mupdf
+dev_dependencies:
+  ink_ui: ^0.1.0
+  image: ^4.13.1
+  test: ^1.26.3

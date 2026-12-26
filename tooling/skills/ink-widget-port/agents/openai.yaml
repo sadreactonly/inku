@@ -1,0 +1,3 @@
+interface:
+  display_name: "Ink Widget Port"
+  short_description: "Assess and port Flutter widgets to Ink UI"

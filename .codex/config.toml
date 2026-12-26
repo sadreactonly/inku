@@ -1,0 +1,4 @@
+[mcp_servers.ink]
+command = "uv"
+args = ["run", "--script", "tooling/mcp/server.py"]
+startup_timeout_sec = 60

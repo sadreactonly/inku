@@ -1,0 +1,13 @@
+name: ink_mupdf
+description: MuPDF bindings and adapter for fixed-layout documents.
+version: 0.2.0
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.9.0
+dependencies:
+  ffi: ^2.1.4
+  ink_documents: ^0.2.0
+dev_dependencies:
+  ink_ui: ^0.1.0
+  test: ^1.26.3

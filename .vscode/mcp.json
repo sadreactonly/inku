@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "ink": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "--script", "${workspaceFolder}/tooling/mcp/server.py"]
+    }
+  }
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>dev.inkui.simulator</string>
+  <key>CFBundleExecutable</key><string>InkSimulator</string>
+  <key>CFBundleName</key><string>Ink UI Simulator</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>NSHighResolutionCapable</key><true/>
+</dict>
+</plist>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flutter porting report · ink_ui</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:32px 4%;max-width:1240px;background:#faf9f5;color:#202725;font:16px/1.55 system-ui,sans-serif}
+h1{font:normal clamp(36px,5vw,60px)/1.12 Georgia,serif;margin:12px 0}
+a{color:#006456;text-underline-offset:3px}
+p{max-width:82ch;margin:8px 0}
+header{border-bottom:2px solid;padding-bottom:16px}
+summary,button{cursor:pointer}
+summary{padding:12px 0}
+label,small{font:600 13px system-ui}
+form{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}
+label{display:grid;gap:6px;flex:1;min-width:150px}
+label:first-child{flex:2;min-width:230px}
+button,input,select{font:16px system-ui;padding:10px;border:1px solid #939993;border-radius:5px;color:inherit;background:white;min-width:0}
+button{align-self:end;background:#21483e;color:white}
+button:hover{background:#126754}
+#stats{display:flex;flex-wrap:wrap;gap:10px 36px;margin:18px 0}
+#stats b{display:block;font:32px Georgia,serif}
+#rows details{border-bottom:1px solid #cbd1cb}
+#rows summary{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;align-items:center;font-size:14px;overflow-wrap:anywhere}
+#rows summary strong{font-size:16px}
+#rows summary strong:before{content:'+ ';color:#006456}
+#rows details[open] strong:before{content:'− '}
+#rows summary:hover,#rows details[open]{background:white}
+#rows section{padding:0 16px 18px;overflow-wrap:anywhere}
+#rows section p{max-width:100ch;font-size:14px}
+#rows section b{color:#24493c}
+#rows section p:last-child{margin-bottom:0}
+output{font-weight:600}
+@media(max-width:720px){#rows summary{grid-template-columns:1fr 1fr}label:first-child{min-width:100%}}
+#tiers{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}#tiers button{padding:9px 15px;border-radius:6px;cursor:pointer}
+</style>
+<header>
+<small id="version"></small>
+<h1>Porting Flutter to ink_ui</h1>
+<p id="intro"></p>
+<div id="stats"></div>
+<p>Expand a widget to see its source, dependencies and first analyzer errors. Start with clean probes, then inspect the reason for each failure. Error counts can cascade from one missing API.</p>
+<details><summary>What the scan measures</summary>
+<p>Each current constructible widget is checked in a separate Dart library with standard Dart imports and ink_ui. The probe includes referenced private declarations and typedefs from the same Flutter library. A second pass adds seven callback typedefs. A clean result means no static errors, not verified behavior.</p>
+<p>Direct UI includes references from local helpers. Indirect UI follows missing widget names until it reaches dart:ui or an ink_ui name match. No path means none was found in this graph. Non-widget frameworks, implicit calls and runtime behavior can hide additional dependencies. Colors, sizes and canvas operations all count as UI references.</p>
+<p><a href="widgets.html">Full inventory</a> · <a href="widget_dependencies.json">JSON data</a></p>
+</details>
+<p id="review">Recommendations for missing, current widgets on a touch-only Paperwhite. Prioritize for the next release. Later needs a prerequisite. Defer until a concrete app needs it. Skip for this device.</p>
+<nav id="tiers" aria-label="Filter by Kindle fit"></nav>
+</header>
+<details><summary id="libcount"></summary><div id="libs"></div></details>
+<form id="filters">
+<label>Search<input id="query" type="search" placeholder="Widget, helper or dependency"></label>
+<label>Coverage<select id="coverage"><option>Missing</option><option>Existing name</option><option>All</option></select></label>
+<label>Filter<select id="focus"><option>All probes</option><option>Clean</option><option>Callback aliases only</option><option>1–5 errors</option><option>Direct UI</option><option>Indirect UI</option><option>No UI path</option><option>Kindle shortlist</option></select></label>
+<label>Sort<select id="sort"><option>Fewest errors</option><option>Name</option><option>Most referenced</option></select></label>
+<label>Kindle fit<select id="fit"><option value="">All recommendations</option><option>Prioritize</option><option>Later</option><option>Defer</option><option>Skip</option><option>Unreviewed</option></select></label>
+<label>Review<select id="reviewed"><option value="">All widgets</option><option value="deferred">Previously deferred</option></select></label>
+<button type="reset">Clear</button>
+</form>
+<output id="total" aria-live="polite"></output>
+<div id="rows"></div>
+<script>
+const data=/*REPORT*/;
+const el=id=>document.getElementById(id);
+const paths=Object.entries(data.libraries);
+el('libcount').textContent=paths.filter(([,path])=>path.length).length+' of '+paths.length+' Flutter entry libraries reach dart:ui through imports or exports';
+for(const [name,path] of paths){
+ const row=document.createElement('p');row.style.overflowWrap='anywhere';row.textContent=path.length?path.join(' → '):name+' · No path found'; el('libs').append(row);
+}
+const missing=data.rows.filter(r=>!r.existing);
+const direct=r=>r.uiPath.length===2;
+const indirect=r=>r.uiPath.length>2;
+const uses=new Map();
+for(const r of missing)for(const dep of r.missing)uses.set(dep,(uses.get(dep)||0)+1);
+const count=r=>uses.get(r.name)||0;
+el('version').textContent='ink_ui   /   Flutter '+data.version+'   /   '+data.revision.slice(0,10);
+el('intro').textContent=data.rows.length+' current constructible widgets tested. '+missing.length+' have no ink_ui widget of the same name.';
+for(const [title,test] of [['clean without aliases',r=>!r.originalErrors],['clean with aliases only',r=>r.originalErrors&&!r.errors],['with 1–5 errors',r=>r.errors>0&&r.errors<=5],['direct UI reference',direct],['indirect UI path',indirect]]){
+ const box=document.createElement('div'),n=document.createElement('b');
+ n.textContent=missing.filter(test).length;box.append(n,title);el('stats').append(box);
+}
+function show(r){
+ const d=document.createElement('details'),s=document.createElement('summary');
+ for(const v of [r.name,r.errors?r.errors+' errors':r.originalErrors?'Aliases only':'Clean',direct(r)?'Direct UI':indirect(r)?'Indirect UI':'No UI path',[r.fit,count(r)+' dependents'].filter(Boolean).join(' · ')]){
+  const item=document.createElement(s.children.length?'span':'strong');item.textContent=v;s.append(item);
+ }
+ d.append(s);
+ d.ontoggle=()=>{
+  if(!d.open||d.children.length>1)return;
+  const section=document.createElement('section');
+  const line=(title,value)=>{
+    if(Array.isArray(value))value=value.join(', ');
+    if(!value)return;
+    const p=document.createElement('p'),b=document.createElement('b');b.textContent=title+'  ';p.append(b,value);section.append(p);
+  };
+  const a=document.createElement('a');a.href='https://github.com/flutter/flutter/blob/'+data.revision+'/packages/flutter/lib/'+r.path.replace(/^flutter\//,'')+'#L'+r.line;
+  a.textContent=r.path+' · line '+r.line;section.append(a);
+  line('Kindle fit', [r.fit,r.reason].filter(Boolean).join(' · '));
+  line('Analyzer',r.originalErrors+' errors before aliases, '+r.errors+' with the better import set');
+  line('Shortest UI path',r.uiPath.join(' → '));
+  line('Missing widget types',r.missing);
+  line('Existing names',r.matches);
+  line('Local helpers',r.helpers);
+  for(const [layer,names] of Object.entries(r.layers))line(layer,names);
+  for(const message of r.examples)line('Error',message);
+  d.append(section);
+ };
+ return d;
+}
+const review=el('reviewed');
+const tiers=el('fit');
+const reviewCount=r=>!review.value||r.reviewed;
+const updateCounts=()=>{
+ for(const button of el('tiers').children){
+   const tier=button.dataset.tier;
+   const n=data.rows.filter(r=>reviewCount(r)&&r.fit===tier).length;
+   button.textContent=tier+' · '+n;
+   button.hidden=!n;
+ }
+};
+for(const option of Array.from(tiers.options).slice(1)){
+ const count=data.rows.filter(r=>r.fit===option.value).length;
+ if(!count)continue;
+ const button=document.createElement('button');
+ button.type='button';
+ button.textContent=option.value+' · '+count;
+ button.dataset.tier=option.value;
+ button.onclick=()=>{const scope=review.value;el('filters').reset();review.value=scope;tiers.value=option.value;render()};
+ el('tiers').append(button);
+}
+if([...tiers.options].some(o=>o.value===location.hash.slice(1)))tiers.value=location.hash.slice(1);
+if(location.hash==='#deferred')review.value='deferred';
+function render(){
+ updateCounts();
+ const q=el('query').value.toLowerCase().trim(),c=el('coverage').value,f=el('focus').selectedIndex;
+ const tests=[()=>true,r=>!r.originalErrors,r=>r.originalErrors&&!r.errors,r=>r.errors>0&&r.errors<=5,direct,indirect,r=>!r.uiPath.length,r=>r.priority];
+ const rows=data.rows.filter(r=>(c==='All'||r.existing===(c==='Existing name'))&&reviewCount(r)&&(!tiers.value||tiers.value===r.fit)&&tests[f](r)&&(!q||[r.name,...r.helpers,...Object.values(r.layers).flat(),r.reason||''].some(v=>v.toLowerCase().includes(q))));
+ const alpha=(a,b)=>a.name.localeCompare(b.name);
+ rows.sort([(a,b)=>a.errors-b.errors||a.originalErrors-b.originalErrors||alpha(a,b),alpha,(a,b)=>count(b)-count(a)||alpha(a,b)][el('sort').selectedIndex]);
+ el('total').textContent=rows.length+' widgets · dependents count direct references from missing widgets';
+ el('rows').replaceChildren(...rows.map(show));
+}
+el('filters').oninput=render;
+el('filters').onsubmit=e=>e.preventDefault();
+el('filters').onreset=()=>queueMicrotask(render);
+render();
+</script>
+</html>

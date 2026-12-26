@@ -1,0 +1,10 @@
+name: ink_codex
+publish_to: none
+version: 0.1.0
+resolution: workspace
+environment:
+  sdk: ^3.9.0
+dependencies:
+  ink_ui: ^0.1.0
+dev_dependencies:
+  test: ^1.26.3

@@ -1,0 +1,8 @@
+paths:
+  - apps/ink_codex/test
+  - packages/ink_ui/test
+  - packages/ink_device/test
+  - packages/ink_documents/test
+  - packages/ink_storage/test
+  - packages/ink_cre/test
+  - packages/ink_mupdf/test
